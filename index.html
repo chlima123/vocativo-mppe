@@ -107,10 +107,10 @@
   .done p{margin:0 0 6px;color:var(--muted);font-size:15.5px}
   .done .again{margin-top:14px;background:none;border:0;padding:0;color:var(--lat);
     font-size:14px;cursor:pointer;text-decoration:underline}
-  footer{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.6}
+  footer{margin-top:26px;color:#4C5D64;font-size:13.5px;line-height:1.6}
   footer .prog{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--navy);
     display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .bar{flex:1;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar{flex:1;height:6px;border-radius:99px;background:#E4DECF;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lat),var(--lat-2));transition:width .6s}
   @media (max-width:420px){ body{font-size:16.5px} .wrap{padding:0 14px 48px} .card{padding:18px 16px} }
   @media print{ .list,.send,.chips{display:none} body{background:#fff} }
@@ -155,7 +155,7 @@
         <p class="hint">O campo aceita o que você escrever. Sem acento no tratamento, com o nome completo ou só o primeiro nome — como preferir.</p>
       </div>
 
-      <button class="send" id="send" type="submit" disabled>Enviar meu vocativo</button>
+      <button class="send" id="send" type="submit">Enviar meu vocativo</button>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
     </form>
 
@@ -260,7 +260,7 @@ function buildChips(m){
   chips.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { voc.value = b.dataset.v; voc.focus(); }));
 }
 
-q.addEventListener("input", () => { sel = null; chosen.classList.remove("show"); step2.style.display="none"; extra.style.display="none"; send.disabled = true; clearMsg(); renderList(q.value); });
+q.addEventListener("input", () => { sel = null; chosen.classList.remove("show"); step2.style.display="none"; extra.style.display="none"; clearMsg(); renderList(q.value); });
 q.addEventListener("focus", () => { if(!sel) renderList(q.value); });
 q.addEventListener("keydown", (e) => {
   const opts = [...list.querySelectorAll('.opt[data-i]')];
@@ -282,7 +282,7 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".search")) { list.classList.remove("open"); q.setAttribute("aria-expanded","false"); }
 });
 
-$("#change").addEventListener("click", () => { q.value = ""; sel = null; chosen.classList.remove("show"); step2.style.display="none"; extra.style.display="none"; send.disabled=true; hint.style.display="block"; q.focus(); renderList(""); });
+$("#change").addEventListener("click", () => { q.value = ""; sel = null; chosen.classList.remove("show"); step2.style.display="none"; extra.style.display="none"; hint.style.display="block"; q.focus(); renderList(""); });
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -328,8 +328,9 @@ async function loadStats(){
     const r = await fetch(ENDPOINT + "/stats", {cache:"no-store"});
     const d = await r.json();
     const n = d.respostas ?? 0;
-    $("#progText").textContent = n + " de " + TOTAL + " já responderam";
-    $("#progBar").style.width = Math.min(100, (n / TOTAL) * 100).toFixed(1) + "%";
+    const tot = d.total ?? TOTAL;
+    $("#progText").textContent = n + " de " + tot + " já responderam";
+    $("#progBar").style.width = Math.min(100, (n / tot) * 100).toFixed(1) + "%";
   } catch(_) {
     $("#progText").textContent = TOTAL + " membros ativos";
   }
