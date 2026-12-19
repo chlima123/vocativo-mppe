@@ -74,6 +74,10 @@
   .opt mark{background:rgba(185,138,47,.22);color:inherit;border-radius:3px;padding:0 1px}
   .opt[aria-selected=true],.opt.active{background:#FAF7EE}
   .hint{font-size:13px;color:var(--muted);margin:9px 2px 0}
+  .linkish{display:inline-block;margin:8px 2px 0;background:none;border:0;padding:0;
+    color:var(--lat);font-size:13px;cursor:pointer;text-decoration:underline;font-family:var(--sans)}
+  .opt[aria-disabled=true]{cursor:default;background:#FBFAF5}
+  .opt[aria-disabled=true] .nm{color:var(--muted);font-size:14px}
   .chosen{display:none;margin-top:16px;border:1px dashed var(--line);border-radius:11px;padding:12px 14px;background:#FBFAF5}
   .chosen.show{display:block}
   .chosen .who{font-size:15.5px;font-weight:600;color:var(--navy)}
@@ -135,6 +139,8 @@
         <div class="list" id="list" role="listbox" aria-label="Membros"></div>
       </div>
       <p class="hint" id="hint">Não achou seu nome? Escolha a última opção, “Outro (não estou na lista)”, e informe seu nome completo.</p>
+      <p class="hint" id="pend">—</p>
+      <button type="button" class="linkish" id="toggle" style="display:none">Já respondi — quero corrigir meu vocativo</button>
 
       <div class="chosen" id="chosen">
         <div class="who" id="who"></div>
@@ -188,6 +194,12 @@ const SENTINELA = "Outro (não estou na lista)";
 const form = $("#form"), msg = $("#msg"), done = $("#done");
 let sel = null, active = -1, shown = [];
 
+// ── filtro "vocativo em branco" ──────────────────────────────────────────
+// resp  = nomes (normalizados) que JÁ têm vocativo gravado → saem da sugestão
+// temResp = o /respondidos respondeu? (se falhar, mostra a lista inteira)
+let resp = new Set(), temResp = false, mostrarTodos = false;
+const pendEl = $("#pend"), toggleEl = $("#toggle");
+
 function norm(s){
   return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
@@ -205,9 +217,38 @@ function setMsg(text, kind){
 }
 function clearMsg(){ msg.className = "msg"; msg.textContent = ""; }
 
+function pendentes(){
+  const reais = MEMBROS.filter(m => m.n !== SENTINELA);
+  return reais.filter(m => !resp.has(norm(m.n)));
+}
+
+// Base da sugestão: só quem está com o vocativo em branco (o "Outro" fica sempre).
+function visiveis(){
+  if (!temResp || mostrarTodos) return MEMBROS;
+  return MEMBROS.filter(m => m.n === SENTINELA || !resp.has(norm(m.n)));
+}
+
+function atualizaPend(){
+  const reais = MEMBROS.filter(m => m.n !== SENTINELA).length;
+  if (!temResp) {
+    pendEl.textContent = reais + " membros cadastrados.";
+    toggleEl.style.display = "none";
+    return;
+  }
+  const p = pendentes().length;
+  pendEl.textContent = mostrarTodos
+    ? "Lista completa (" + reais + " membros) — " + p + " ainda sem vocativo."
+    : "Mostrando só os " + p + " que ainda estão com o vocativo em branco, de " + reais + ".";
+  toggleEl.style.display = "inline-block";
+  toggleEl.textContent = mostrarTodos
+    ? "Voltar a mostrar só quem está sem vocativo"
+    : "Já respondi — quero corrigir meu vocativo";
+}
+
 function renderList(term){
   const t = norm(term);
-  let base = MEMBROS;
+  let base = visiveis();
+  let ocultos = 0;
   if (t) {
     const starts = [], has = [];
     for (const m of base) {
@@ -216,15 +257,31 @@ function renderList(term){
       else if (n.includes(t)) has.push(m);
     }
     base = starts.concat(has);
+    if (temResp && !mostrarTodos) {
+      for (const m of MEMBROS) {
+        if (m.n !== SENTINELA && resp.has(norm(m.n)) && norm(m.n).includes(t)) ocultos++;
+      }
+    }
   }
   shown = base.slice(0, 60);
+  // sem termo, a opção "não estou na lista" fica sempre acessível no rodapé da lista
+  const sent = MEMBROS.find(m => m.n === SENTINELA);
+  if (!t && sent && !shown.includes(sent)) shown.push(sent);
+
+  const nota = ocultos
+    ? '<div class="opt" aria-disabled="true"><span class="nm">' + ocultos +
+      (ocultos > 1 ? " nomes já responderam" : " nome já respondeu") +
+      '</span><span class="cg">fora desta lista — use “Já respondi” para corrigir</span></div>'
+    : "";
+
   if (!shown.length) {
-    list.innerHTML = '<div class="opt" aria-disabled="true"><span class="nm">Nenhum nome encontrado</span><span class="cg">use “não estou na lista”</span></div>';
+    list.innerHTML = '<div class="opt" aria-disabled="true"><span class="nm">Nenhum nome encontrado</span>' +
+      '<span class="cg">' + (ocultos ? "quem já respondeu sai da lista" : "use “não estou na lista”") + '</span></div>' + nota;
   } else {
     list.innerHTML = shown.map((m,i) =>
       `<div class="opt" role="option" data-i="${i}" aria-selected="false">
          <span class="nm">${hl(m.n, t)}</span><span class="cg">${esc(m.c || "")}</span>
-       </div>`).join("");
+       </div>`).join("") + nota;
   }
   list.classList.add("open");
   q.setAttribute("aria-expanded","true");
@@ -284,6 +341,13 @@ document.addEventListener("click", (e) => {
 
 $("#change").addEventListener("click", () => { q.value = ""; sel = null; chosen.classList.remove("show"); step2.style.display="none"; extra.style.display="none"; hint.style.display="block"; q.focus(); renderList(""); });
 
+// "Já responderam" — permite voltar à lista completa para quem precisa corrigir.
+toggleEl.addEventListener("click", () => {
+  mostrarTodos = !mostrarTodos;
+  atualizaPend();
+  if (!sel) renderList("");
+});
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearMsg();
@@ -305,8 +369,11 @@ form.addEventListener("submit", async (e) => {
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.erro || ("HTTP " + r.status));
+    resp.add(norm(nomeFinal));          // sai da lista de pendentes na hora
+    atualizaPend();
     showDone(nomeFinal, v);
     loadStats();
+    loadRespondidos();
   } catch (err) {
     setMsg("Não foi possível salvar agora (" + err.message + "). Tente outra vez em instantes.", "err");
   } finally {
@@ -321,7 +388,7 @@ function showDone(nome, v){
   done.scrollIntoView({behavior:"smooth", block:"center"});
   try { localStorage.setItem("vocativo_mppe", JSON.stringify({nome, v, ts: Date.now()})); } catch(_) {}
 }
-$("#again").addEventListener("click", () => { done.classList.remove("show"); form.style.display = ""; step2.style.display="block"; voc.value = ""; clearMsg(); voc.focus(); });
+$("#again").addEventListener("click", () => { mostrarTodos = true; atualizaPend(); done.classList.remove("show"); form.style.display = ""; step2.style.display="block"; voc.value = ""; clearMsg(); voc.focus(); });
 
 async function loadStats(){
   try {
@@ -335,7 +402,22 @@ async function loadStats(){
     $("#progText").textContent = TOTAL + " membros ativos";
   }
 }
+async function loadRespondidos(){
+  try {
+    const r = await fetch(ENDPOINT + "/respondidos", {cache:"no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    resp = new Set((d.nomes || []).map(norm));
+    temResp = true;
+  } catch(_) {
+    temResp = false;   // API fora do ar: a lista volta a mostrar todo mundo
+  }
+  atualizaPend();
+  if (list.classList.contains("open")) renderList(q.value);
+}
+
 loadStats();
+loadRespondidos();
 </script>
 </body>
 </html>
