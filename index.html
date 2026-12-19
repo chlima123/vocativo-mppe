@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E2A33">
+<title>Vocativo — Membros do MPPE</title>
+<meta name="description" content="Formulário para registrar como cada membro do MPPE prefere ser chamado(a) em documentos.">
+<style>
+  :root{
+    --navy:#0E2A33; --navy-2:#16404D; --lat:#B98A2F; --lat-2:#d9b264;
+    --paper:#F6F4EE; --ink:#1B2B31; --muted:#5C6F76; --line:#DCD6C7;
+    --ok:#1F7D5C; --err:#A13A52;
+    --serif:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
+    --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    background-image:repeating-linear-gradient(0deg,rgba(14,42,51,.022) 0 1px,transparent 1px 3px);
+    color:var(--ink); font-family:var(--sans); font-size:17px; line-height:1.55;
+    -webkit-text-size-adjust:100%;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 64px}
+  header.top{padding:40px 0 0;border-bottom:0}
+  .eyebrow{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--lat);display:flex;align-items:center;gap:10px;margin:0 0 14px
+  }
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  h1{
+    font-family:var(--serif);font-weight:600;font-size:clamp(28px,6.2vw,42px);
+    line-height:1.1;letter-spacing:-.012em;color:var(--navy);margin:0 0 14px
+  }
+  .lede{color:var(--muted);font-size:16px;margin:0 0 8px;max-width:58ch}
+  .lede b{color:var(--ink);font-weight:600}
+  main{margin-top:34px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:22px 20px;box-shadow:0 1px 0 rgba(14,42,51,.04),0 14px 30px -26px rgba(14,42,51,.45);
+    position:relative;overflow:hidden
+  }
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:3px;
+    background:linear-gradient(90deg,var(--lat),var(--lat-2) 45%,transparent 88%)}
+  .step{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+  .step .num{
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--lat);
+    border:1px solid var(--line);border-radius:999px;padding:2px 9px;flex:none;background:#fff
+  }
+  .step h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:0;color:var(--navy);letter-spacing:-.005em}
+  label.fld{display:block;font-size:12px;font-family:var(--mono);letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+  .search{position:relative}
+  input[type=search],input[type=text],textarea{
+    width:100%;font-family:var(--sans);font-size:17px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:13px 14px;outline:none;
+    transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none
+  }
+  input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+  input:focus,textarea:focus{border-color:var(--lat);box-shadow:0 0 0 3px rgba(185,138,47,.16)}
+  .list{
+    position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    max-height:46vh;overflow-y:auto;box-shadow:0 18px 40px -22px rgba(14,42,51,.5);display:none
+  }
+  .list.open{display:block}
+  .opt{padding:10px 14px;cursor:pointer;border-bottom:1px solid #f1eee5;display:flex;flex-direction:column;gap:1px}
+  .opt:last-child{border-bottom:0}
+  .opt .nm{font-size:15.5px;color:var(--ink)}
+  .opt .cg{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.02em}
+  .opt mark{background:rgba(185,138,47,.22);color:inherit;border-radius:3px;padding:0 1px}
+  .opt[aria-selected=true],.opt.active{background:#FAF7EE}
+  .hint{font-size:13px;color:var(--muted);margin:9px 2px 0}
+  .chosen{display:none;margin-top:16px;border:1px dashed var(--line);border-radius:11px;padding:12px 14px;background:#FBFAF5}
+  .chosen.show{display:block}
+  .chosen .who{font-size:15.5px;font-weight:600;color:var(--navy)}
+  .chosen .role{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+  .chosen button{margin-top:8px;background:none;border:0;padding:0;color:var(--lat);
+    font-size:13px;cursor:pointer;text-decoration:underline}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+  .chip{
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;
+    font-size:14px;color:var(--ink);cursor:pointer;transition:.15s
+  }
+  .chip:hover{border-color:var(--lat);background:#FCF8EE}
+  .send{
+    width:100%;margin-top:20px;padding:16px 18px;border:0;border-radius:11px;cursor:pointer;
+    background:var(--navy);color:#F7F2E4;font-family:var(--sans);font-size:16.5px;font-weight:600;
+    letter-spacing:.01em;transition:.15s
+  }
+  .send:hover{background:var(--navy-2)}
+  .send:disabled{opacity:.55;cursor:default}
+  .msg{margin-top:14px;font-size:14.5px;border-radius:10px;padding:12px 14px;display:none}
+  .msg.show{display:block}
+  .msg.err{background:#FBEEF1;color:#7E2C40;border:1px solid #EBC7D1}
+  .msg.ok{background:#EAF5EF;color:#14563D;border:1px solid #C4E2D2}
+  .done{display:none;text-align:left}
+  .done.show{display:block}
+  .done .seal{
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ok);display:flex;align-items:center;gap:8px;margin-bottom:10px
+  }
+  .done h3{font-family:var(--serif);font-size:22px;margin:0 0 8px;color:var(--navy);font-weight:600}
+  .done p{margin:0 0 6px;color:var(--muted);font-size:15.5px}
+  .done .again{margin-top:14px;background:none;border:0;padding:0;color:var(--lat);
+    font-size:14px;cursor:pointer;text-decoration:underline}
+  footer{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.6}
+  footer .prog{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--navy);
+    display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .bar{flex:1;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lat),var(--lat-2));transition:width .6s}
+  @media (max-width:420px){ body{font-size:16.5px} .wrap{padding:0 14px 48px} .card{padding:18px 16px} }
+  @media print{ .list,.send,.chips{display:none} body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Ministério Público de Pernambuco · acervo interno</p>
+    <h1>Como você prefere ser chamado(a)?</h1>
+    <p class="lede">Este registro preenche o campo <b>vocativo</b> da sua ficha no acervo de membros — é a forma usada em pareceres, ofícios e despachos.</p>
+  </header>
+
+  <main>
+    <form class="card" id="form" novalidate>
+      <div class="step"><span class="num">01</span><h2>Identifique-se</h2></div>
+      <div class="search">
+        <label class="fld" for="q">Seu nome na lista</label>
+        <input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="Digite as primeiras letras…" role="combobox" aria-expanded="false"
+               aria-controls="list" aria-autocomplete="list">
+        <div class="list" id="list" role="listbox" aria-label="Membros"></div>
+      </div>
+      <p class="hint" id="hint">Não achou seu nome? Escolha a última opção, “Outro (não estou na lista)”, e informe seu nome completo.</p>
+
+      <div class="chosen" id="chosen">
+        <div class="who" id="who"></div>
+        <div class="role" id="role"></div>
+        <button type="button" id="change">trocar nome</button>
+      </div>
+
+      <div id="extra" style="display:none">
+        <label class="fld" for="nomeExtra" style="margin-top:18px">Seu nome completo</label>
+        <input id="nomeExtra" type="text" maxlength="120" placeholder="Nome e sobrenome como constam no MPPE">
+      </div>
+
+      <div id="step2" style="display:none">
+        <div class="step" style="margin-top:24px"><span class="num">02</span><h2>Seu vocativo</h2></div>
+        <label class="fld" for="voc">Como deve aparecer no documento</label>
+        <input id="voc" type="text" maxlength="80" placeholder="Ex.: Dr. Fulano — Dra. Beltrana — Beltrano — Bel">
+        <div class="chips" id="chips"></div>
+        <p class="hint">O campo aceita o que você escrever. Sem acento no tratamento, com o nome completo ou só o primeiro nome — como preferir.</p>
+      </div>
+
+      <button class="send" id="send" type="submit" disabled>Enviar meu vocativo</button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="card done" id="done" style="margin-top:18px">
+      <div class="seal">✓ registrado</div>
+      <h3 id="doneTitle">Vocativo salvo.</h3>
+      <p id="doneText"></p>
+      <button class="again" type="button" id="again">Corrigir minha resposta</button>
+    </div>
+
+    <footer>
+      <div class="prog"><span id="progText">—</span><span class="bar"><i id="progBar"></i></span></div>
+      Respostas gravadas em planilha restrita do acervo; usadas apenas para preencher a ficha de cada membro.
+      Você pode reenviar quantas vezes quiser — vale sempre a última resposta.
+    </footer>
+  </main>
+</div>
+
+<script>
+const MEMBROS = [{"n":"Adalberto Mendes Pinto Vieira","c":"4º Procurador de Justiça Criminal"},{"n":"Ademilton das Virgens Carvalho Leitao","c":"1º Promotor de Justiça Criminal"},{"n":"Adna Leonor Deo Vasconcelos","c":"Promotor de Justiça"},{"n":"Adriana Cecilia Lordelo Wludarski","c":"2º Promotor de Justiça"},{"n":"Adriana Goncalves Fontes","c":"16º Procurador de Justiça Criminal"},{"n":"Adriano Camargo Vieira","c":"2º Promotor de Justiça"},{"n":"Aguinaldo Fenelon de Barros","c":"24º Procurador de Justiça Criminal"},{"n":"Aida Acioli Lins de Arruda","c":"51º Promotor de Justiça Criminal"},{"n":"Alda Virginia de Moura","c":"19º Procurador de Justiça Cível"},{"n":"Alen de Souza Pessoa","c":"6º Promotor de Justiça Criminal"},{"n":"Alexandre Augusto Bezerra","c":"14º Promotoria de Justiça Criminal"},{"n":"Alexandre Fernando Saraiva da Costa","c":"46º Promotor de Justiça da Cidadania"},{"n":"Alexandre Guilherme Pino da Silva Filho","c":"Promotor de Justiça"},{"n":"Alfredo Pinheiro Martins Neto","c":"37º Promotor de Justiça Criminal"},{"n":"Alice de Oliveira Morais","c":"14º Promotor de Justiça Criminal"},{"n":"Aline Arroxelas Galvao de Lima","c":"1º Promotor de Justiça de Defesa da Cidadania"},{"n":"Aline Daniela Florencio Laranjeira","c":"2º Promotor de Justiça de Defesa da Cidadania"},{"n":"Allana Uchoa de Carvalho","c":"27º Promotor de Justiça Criminal"},{"n":"Allison de Jesus Cavalcanti de Carvalho","c":"6º Promotor de Justiça Criminal"},{"n":"Almir Oliveira de Amorim Junior","c":"9º Promotor de Justiça Criminal"},{"n":"Ana Carolina Paes de Sa Magalhaes","c":"2º Promotor de Justiça Cível"},{"n":"Ana Claudia de Moura Walmsley","c":"14º Promotor de Justiça Criminal"},{"n":"Ana Claudia de Sena Carvalho","c":"5º Promotor de Justiça de Defesa da Cidadania"},{"n":"Ana Clezia Ferreira Nunes","c":"26º Promotor de Justiça Criminal"},{"n":"Ana Jaqueline Barbosa Lopes","c":"34º Promotor de Justiça Criminal"},{"n":"Ana Joemia Marques da Rocha","c":"2º Procurador de Justiça Cível de Caruaru"},{"n":"Ana Luiza Pereira da Silveira","c":"4º Promotor de Justiça de Defesa da Cidadania"},{"n":"Ana Maria Moura Maranhao da Fonte","c":"2º Procurador de Justiça Criminal de Caruaru"},{"n":"Ana Maria Sampaio Barros de Carvalho","c":"4º Promotor de Justiça de Defesa da Cidadania"},{"n":"Ana Paula Nunes Cardoso","c":"4º Promotor de Justiça de Defesa da Cidadania"},{"n":"Ana Paula Santos Marques","c":"13º Promotor de Justiça Criminal"},{"n":"Ana Rita Coelho Colaco Dias","c":"Promotor de Justiça"},{"n":"Ana Victoria Francisco Schauffert","c":"1º Promotor de Justiça Criminal"},{"n":"Andre Angelo de Almeida","c":"5º Promotor de Justiça"},{"n":"Andre Felipe Barbosa de Menezes","c":"35º Promotor de Justiça Criminal"},{"n":"Andre Jacinto de Almeida Neto","c":"1º Promotor de Justiça"},{"n":"Andre Mucio Rabelo de Vasconcelos","c":"15º Promotor de Justiça Criminal"},{"n":"Andre Silvani da Silva Carneiro","c":"57º Promotor de Justiça Criminal"},{"n":"Andrea Fernandes Nunes Padilha","c":"23º Procurador de Justiça Cível"},{"n":"Andrea Griz de Araujo Cavalcanti","c":"1º Promotor de Justiça"},{"n":"Andrea Karla Maranhao Conde Freire","c":"8º Procurador de Justiça Criminal"},{"n":"Andrea Karla Reinaldo de Souza Queiroz","c":"6º Promotor de Justiça de Defesa da Cidadania"},{"n":"Andrea Magalhaes Porto Oliveira","c":"25º Promotor de Justiça de Defesa da Cidadania"},{"n":"Andreia Aparecida Moura de Couto","c":"5º Promotor de Justiça de Defesa da Cidadania"},{"n":"Angela Marcia Freitas da Cruz","c":"55º Promotor de Justiça Criminal"},{"n":"Antonio Augusto de Arroxelas Macedo Filho","c":"45º Promotor de Justiça Criminal"},{"n":"Antonio Carlos Araujo","c":"1º Promotor de Justiça Cível"},{"n":"Antonio Fernandes Oliveira Matos Junior","c":"12º Promotor de Justiça Cível"},{"n":"Antonio Rolemberg Feitosa Junior","c":"1º Promotor de Defesa da Cidadania"},{"n":"Ariano Tercio Silva de Aguiar","c":"2º Promotor de Justiça Cível"},{"n":"Augusto Cesar Vasconcelos Galvao","c":"Promotor de Justiça"},{"n":"Aurea Rosane Vieira","c":"23º Procurador de Justiça Criminal"},{"n":"Aurinilton Leao Carlos Sobrinho","c":"1º Promotor de Justiça"},{"n":"Belize Camara Correia","c":"3º Promotor de Justiça Criminal"},{"n":"Bianca Cunha de Almeida Albuquerque","c":"1º Promotor de Justiça Cível"},{"n":"Bianca Stella Azevedo Barroso","c":"9º Promotor de Justiça Criminal"},{"n":"Bruna de Macedo Breda","c":"Promotor de Justiça"},{"n":"Bruno Luiz Porcino Goncalves Pereira","c":"Promotor de Justiça"},{"n":"Bruno Melquiades Dias Pereira","c":"1º Promotor de Justiça Cível"},{"n":"Bruno Pereira Bento de Lima","c":"1º Promotor de Justiça Criminal"},{"n":"Bruno Santacatharina Carvalho de Lima","c":"3º Promotor de Justiça"},{"n":"Bruno de Brito Viega","c":"3º Promotor de Justiça Criminal"},{"n":"Caique Cavalcante Magalhaes","c":"Promotor de Justiça"},{"n":"Camila Amaral de Melo Teixeira","c":"4º Promotor de Justiça Criminal"},{"n":"Camila Mendes de Santana Coutinho","c":"2º Promotor de Justiça Criminal"},{"n":"Camila Spinelli Regis de Melo Avelino","c":"2º Promotor de Justiça Cível"},{"n":"Camila Veiga Chetto Coutinho","c":"1º Promotor de Justiça"},{"n":"Carla Veronica Pereira Fernandes","c":"21º Promotor de Justiça Criminal"},{"n":"Carlan Carlo da Silva","c":"2º Promotor de Justiça de Defesa da Cidadania"},{"n":"Carlenio Mario Lima Brandao","c":"2º Promotor de Justiça"},{"n":"Carlos Alberto Pereira Vitorio","c":"17º Procurador de Justiça Criminal"},{"n":"Carlos Eduardo Domingos Seabra","c":"Promotor de Justiça"},{"n":"Carlos Eduardo Vergetti Vidal","c":"2º Promotor de Justiça"},{"n":"Carlos Eugenio do Rego Barros Quintas Lopes","c":"1º Promotor de Justiça"},{"n":"Carlos Henrique Freitas dos Santos","c":"2º Promotor de Justiça"},{"n":"Carlos Henrique Tavares Almeida","c":"1º Promotor de Justiça Criminal"},{"n":"Carlos Roberto Santos","c":"13º Procurador de Justiça Cível"},{"n":"Carolina Gurgel Lima","c":"4º Promotor de Justiça"},{"n":"Carolina Maciel de Paiva","c":"3º Promotor de Justiça Criminal"},{"n":"Carolina de Moura Cordeiro Pontes","c":"1º Promotor de Justiça Cível"},{"n":"Charles Hamilton dos Santos Lima","c":"Membro do MPPE"},{"n":"Christiana Ramalho Leite Cavalcante","c":"3º Promotor de Justiça de Defesa da Cidadania"},{"n":"Christiane Roberta Gomes de Farias Santos","c":"15º Procurador de Justiça Civel"},{"n":"Cicero Barbosa Monteiro Junior","c":"1º Promotor de Justiça"},{"n":"Cintia Micaella Granja","c":"3º Promotor de Justiça Cível"},{"n":"Clarissa Dantas Bastos","c":"4º Promotor de Justiça"},{"n":"Claudia Ramos Magalhaes","c":"4º Promotor de Justiça Cível"},{"n":"Crisley Patrick Tostes","c":"2º Promotor de Justiça"},{"n":"Cristiane Maria Caitano da Silva","c":"24º Promotor de Justiça Cível"},{"n":"Cristiane Wiliene Mendes Correia","c":"23º Promotor de Justiça Cível"},{"n":"Cristiane de Gusmao Medeiros","c":"7º Procurador de Justiça Criminal"},{"n":"Daliana Monique Souza Viana","c":"2º Promotor de Justiça"},{"n":"Dalva Cabral de Oliveira Neta","c":"50º Promotor de Justiça Criminal"},{"n":"Daniel Cezar de Lima Vieira","c":"5º Promotor de Justiça Criminal"},{"n":"Daniel Gustavo Meneguz Moreno","c":"8º Promotor de Justiça Criminal"},{"n":"Daniel Jose Mesquita Monteiro Dias","c":"4º Promotor de Justiça"},{"n":"Daniel de Ataide Martins","c":"23º Promotor de Justiça Criminal"},{"n":"Daniela Maria Ferreira Brasileiro","c":"32º Promotor de Justiça de Defesa da Cidadania"},{"n":"Danielle Belgo de Freitas","c":"3º Promotor de Justiça Criminal"},{"n":"Danielle Ribeiro Dantas de Carvalho Clementino","c":"1º Promotor de Justiça Cível"},{"n":"Danielly da Silva Lopes","c":"Promotor de Justiça"},{"n":"Delane Barros de Arruda Mendonca","c":"9º Promotor de Justiça de Defesa da Cidadania"},{"n":"Deluse Amaral Rolim Florentino","c":"5º Promotor de Justiça Cível"},{"n":"Denis Renato dos Santos Cruz","c":"Promotor de Justiça Criminal"},{"n":"Diego Albuquerque Tavares","c":"4º Promotor de Justiça Criminal"},{"n":"Diego Pessoa Costa Reis","c":"5º Promotor de Justiça Criminal"},{"n":"Diliani Mendes Ramos","c":"5º Promotor de Justiça de Defesa da Cidadania"},{"n":"Diogenes Luciano Nogueira Moreira","c":"1º Promotor de Justiça"},{"n":"Diogo Gomes Vital","c":"3º Promotor de Justiça Cível"},{"n":"Djalma Rodrigues Valadares","c":"6º Promotor de Justiça Criminal"},{"n":"Domingos Savio Pereira Agra","c":"1º Promotor de Justiça de Defesa da Cidadania"},{"n":"Domingos de Araujo Bessa Neto","c":"Promotor de Justiça"},{"n":"Edeilson Lins de Sousa Junior","c":"2º Promotor de Justiça Criminal"},{"n":"Edgar Braz Mendes","c":"25º Promotor de Justiça Criminal"},{"n":"Edgar Jose Pessoa Couto","c":"2º Promotor de Justiça Criminal"},{"n":"Edipo Soares Cavalcante Filho","c":"2º Promotor de Justiça Cível"},{"n":"Edson Jose Guerra","c":"21º Procurador de Justiça Criminal"},{"n":"Edson de Miranda Cunha Filho","c":"4º Promotor de Justiça"},{"n":"Eduardo Henrique Borba Lessa","c":"7º Promotor de Justiça Cível"},{"n":"Eduardo Henrique Gil Messias de Melo","c":"1º Promotor de Justiça"},{"n":"Eduardo Henrique Tavares de Souza","c":"39º Promotor de Justiça Criminal"},{"n":"Eduardo Leal dos Santos","c":"1º Promotor de Justiça Cível"},{"n":"Eduardo Luiz Cavalcante Campos","c":"Membro do MPPE"},{"n":"Eduardo Luiz Cavalcanti Campos","c":"Promotor de Justiça"},{"n":"Eduardo Luiz Silva Cajueiro","c":"26º        Procurador        de        Justiça Criminal"},{"n":"Eduardo Pimentel de Vasconcelos de Aquino","c":"5º Promotor de Justiça Criminal"},{"n":"Eleonora Marise Silva Rodrigues","c":"11º Promotor de Justiça de Defesa da Cidadania"},{"n":"Eleonora de Souza Luna","c":"6º Procurador de Justiça Criminal"},{"n":"Eliane Gaia Alencar Dantas","c":"31º Promotor de Justiça Criminal"},{"n":"Elisa Cadore Foletto","c":"6º Promotor de Justiça de Defesa da Cidadania"},{"n":"Elson Ribeiro","c":"1º Promotor de Justiça"},{"n":"Emanuele Martins Pereira","c":"32º Promotor de Justiça Cível"},{"n":"Emmanuel Cavalcanti Pacheco","c":"10º Promotor de Justiça Criminal"},{"n":"Epaminondas Ribeiro Tavares","c":"62º Promotor de Justiça Criminal"},{"n":"Erica Lopes Cezar de Almeida","c":"29º Promotor de Justiça Criminal"},{"n":"Ericka Garmes Pires Veras","c":"4º Promotor de Justiça Substituto"},{"n":"Erico de Oliveira Santos","c":"1º Promotor de Justiça Cível"},{"n":"Erika Sampaio Cardoso Kraychete","c":"7º Promotor de Justiça Criminal"},{"n":"Eryne Avila dos Anjos Luna","c":"3º Promotor de Justiça"},{"n":"Eva Regina de Albuquerque Brasil","c":"5º Procurador de Justiça Criminal de Caruaru"},{"n":"Evania Cintian de Aguiar Pereira","c":"3º Promotor de Justiça de Defesa da Cidadania"},{"n":"Fabiana Kiuska Seabra dos Santos","c":"4º Promotor de Justiça"},{"n":"Fabiana Machado Raimundo de Lima","c":"10º Promotor de Justiça Criminal"},{"n":"Fabiana Virginio Patriota Tavares","c":"11º Promotor de Justiça Criminal"},{"n":"Fabiana de Souza Silva Albuquerque","c":"1º Promotor de Justiça Criminal"},{"n":"Fabiano Morais de Holanda Beltrao","c":"Promotor de Justiça"},{"n":"Fabiano de Araujo Saraiva","c":"Promotor de Justiça de Defesa da Cidadania"},{"n":"Fabiano de Melo Pessoa","c":"43º Promotor de Justiça de Defesa da Cidadania"},{"n":"Fabio Henrique Cavalcanti Estevam","c":"1º Promotor de Justiça"},{"n":"Fabio de Sousa Castro","c":"2º Promotor de Justiça"},{"n":"Felipe Akel Pereira de Araujo","c":"7º Promotor de Justiça Criminal"},{"n":"Felipe de Almeida Cardoso","c":"3º Promotor de Justiça"},{"n":"Fernanda Arcoverde Cavalcanti Nogueira","c":"3º Promotor de Justiça Cível"},{"n":"Fernanda Henriques da Nobrega","c":"35º Promotor de Justiça de Defesa da Cidadania"},{"n":"Fernando Barros de Lima","c":"3º Procurador de Justiça Criminal"},{"n":"Fernando Cavalcanti Mattos","c":"Promotor de Justiça\nEspecializado do Torcedor"},{"n":"Fernando Della Latta Camargo","c":"52º Promotor de Justiça Criminal"},{"n":"Fernando Falcao Ferraz Filho","c":"19º Promotor de Justiça Criminal"},{"n":"Fernando Henrique Ferreira Cunha Ramos","c":"2º Promotor de Justiça"},{"n":"Fernando Portela Rodrigues","c":"11º Promotor de Justiça Criminal"},{"n":"Fernando Rogerio Pessoa Vila Nova Filho","c":"Promotor de Justiça"},{"n":"Filipe Coutinho Lima Britto","c":"Promotor de Justiça"},{"n":"Filipe Regueira de Oliveira Lima","c":"Promotor de Justiça"},{"n":"Filipe Wesley Leandro Pinheiro da Silva","c":"1º Promotor de Justiça Criminal"},{"n":"Flavio Augusto Godoy","c":"Promotor de Justiça"},{"n":"Flavio Henrique Souza dos Santos","c":"4º Promotor de Justiça Cível"},{"n":"Flavio Roberto Falcao Pedrosa","c":"20º Promotor de Justiça Substituto"},{"n":"Francisca Maura Farias Bezerra Santos","c":"3º Promotor de Justiça Criminal"},{"n":"Francisco Assis da Silva","c":"4º Promotor de Justiça Cível"},{"n":"Francisco Dirceu Barros","c":"2º Promotor de Justiça Cível"},{"n":"Francisco Edilson de Sa Junior","c":"24º Promotor de Justiça de Defesa da Cidadania"},{"n":"Francisco Heriberto Araujo Pereira Neto","c":"Promotor de Justiça"},{"n":"Francisco Ortencio de Carvalho","c":"9º Promotor de Justiça Criminal"},{"n":"Francisco Sales de Albuquerque","c":"18º Procurador de Justiça Cível"},{"n":"Francisco das Chagas Santos Junior","c":"2º Promotor de Justiça"},{"n":"Frederico Guilherme da Fonseca Magalhaes","c":"2º Promotor de Justiça Criminal"},{"n":"Frederico Jose Santos de Oliveira","c":"28º Promotor de Justiça de Defesa da Cidadania"},{"n":"Gabriela Lima Lapenda Figueiroa","c":"6º Promotor de Justiça Criminal do Cabo de Santo Agostinho"},{"n":"Gabriela Tavares Almeida","c":"Promotor de Justiça"},{"n":"Garibaldi Cavalcanti Gomes da Silva","c":"2º Promotor de Justiça"},{"n":"Genivaldo Fausto de Oliveira Filho","c":"2º Promotor de Justiça Cível"},{"n":"George Diogenes Pessoa","c":"6º Promotor de Justiça Criminal"},{"n":"Geovana Andrea Cajueiro Belfort","c":"8º Promotor de Justiça Criminal"},{"n":"Geraldo dos Anjos Netto de Mendonca Junior","c":"12º Procurador de Justiça Cível"},{"n":"Giani Maria do Monte Santos Rodolfo de Melo","c":"18º Procurador de Justiça Criminal"},{"n":"Gilka Maria de Almeida Vasconcelos de Miranda","c":"2º Promotor de Justiça Cível"},{"n":"Gilson Roberto de Melo Barbosa","c":"10º Procurador de Justiça Criminal"},{"n":"Giovanna Mastroianni de Oliveira","c":"6º Promotor de Justiça Criminal"},{"n":"Glaucia Hulse de Farias","c":"41º Promotor de Justiça Criminal"},{"n":"Guilherme Graciliano Araujo Lima","c":"2º Promotor de Justiça"},{"n":"Guilherme Vieira Castro","c":"1º Promotor de Justiça de Defesa da Cidadania"},{"n":"Gustavo Adriao Gomes da Silva Franca","c":"3º Promotor de Justiça"},{"n":"Gustavo Henrique Holanda Dias Kershaw","c":"12º Promotor de Justiça Criminal"},{"n":"Gustavo de Queiroz Zenaide","c":"2º Promotor de Justiça"},{"n":"Helder Limeira Florentino de Lima","c":"2º Promotor de Justiça Criminal"},{"n":"Helena Capela Gomes Carneiro Lima","c":"34º Promotor de Justiça de Defesa da Cidadania"},{"n":"Helena Martins Gomes e Silva","c":"17º Promotor de Justiça de Defesa da Cidadania"},{"n":"Helio Jose de Carvalho Xavier","c":"25º        Procurador        de        Justiça Criminal"},{"n":"Helmer Rodrigues Alves","c":"2º Promotor de Justiça"},{"n":"Heloisa Pollyanna Brito de Freitas","c":"15º Procurador de Justiça Criminal"},{"n":"Henrique Ramos Rodrigues","c":"12º Promotor de Justiça Criminal"},{"n":"Henrique do Rego Maciel Souto Maior","c":"1º Promotor de Justiça Criminal"},{"n":"Henriqueta de Belli Leite de Albuquerque","c":"4º Promotor de Justiça Criminal"},{"n":"Higor Alexandre Alves de Araujo","c":"4º Promotor de Justiça Criminal"},{"n":"Hilario Marinho Patriota Junior","c":"4º Promotor de Justiça Cível"},{"n":"Hilen Correia Santos","c":"1º Promotor de Justiça"},{"n":"Hodir Flavio Guerra Leitao de Melo","c":"15º Promotor de Justiça de Defesa da Cidadania"},{"n":"Hugo Eugenio Ferreira Gouveia","c":"1º Promotor de Justiça Cível"},{"n":"Humberto da Silva Graca","c":"24º Promotor de Justiça Criminal"},{"n":"Igor Holmes de Albuquerque","c":"2º Promotor de Justiça Criminal"},{"n":"Igor de Oliveira Pacheco","c":"2º Promotor de Justiça Cível"},{"n":"Ilanna Diniz Martins","c":"Promotor de Justiça"},{"n":"Iranildo Lima da Costa Junior","c":"4º Promotor de Justiça"},{"n":"Irene Cardoso Sousa","c":"47º Promotor de Justiça de Defesa da Cidadania da Capital"},{"n":"Iron Miranda dos Anjos","c":"2º Promotor de Justiça Criminal"},{"n":"Isabel Emanoela Bezerra Costa","c":"Promotor de Justiça"},{"n":"Isabel de Lizandra Penha Alves","c":"9º Promotor de Justiça Criminal"},{"n":"Isabela Rodrigues Bandeira Carneiro Leao","c":"9º Promotor de Justiça Criminal"},{"n":"Isabelle Barreto de Almeida","c":"3º Promotor de Justiça Cível"},{"n":"Itapuan de Vasconcelos Sobral Filho","c":"6º Promotor de Justiça de Defesa da Cidadania"},{"n":"Ivan Viegas Renaux de Andrade","c":"2º Promotor de Justiça"},{"n":"Ivo Pereira de Lima","c":"5º Promotor de Justiça de Defesa da Cidadania"},{"n":"Izabel Cristina Holanda Tavares Leite","c":"18º Promotor de Justiça Cível"},{"n":"Izabela Maria Leite Moura de Miranda","c":"13º Promotor de Justiça Criminal"},{"n":"Izabella Alves de Souza","c":"Promotor de Justiça"},{"n":"Jaime Adriao Cavalcanti Gomes da Silva","c":"Promotor de Justiça"},{"n":"Jairo Jose de Alencar Santos","c":"3º Promotor de Justiça"},{"n":"Jamile Figueiroa Silveira","c":"7º Promotor de Justiça Criminal"},{"n":"Janaina do Sacramento Bezerra","c":"59º Promotor de Justiça Criminal"},{"n":"Janine Brandao Morais","c":"Promotor de Justiça"},{"n":"Jeanne Bezerra Silva","c":"3º Promotor de Defesa da Cidadania"},{"n":"Jecqueline Guilherme Aymar Elihimas","c":"33º Promotor de Justiça de Defesa da Cidadania"},{"n":"Jefson Marcio Silva Romaniuc","c":"1º Promotor de Justiça"},{"n":"Jessica Louise Bezerra Varela","c":"1º Promotor de Justiça"},{"n":"Jessica Maria Xavier de Sa Bertoldo","c":"2º Promotor de Justiça"},{"n":"Jessica Neves de Almeida Morais","c":"Promotor de Justiça"},{"n":"Jessica de Jesus Almeida","c":"Promotor de Justiça"},{"n":"Joana Cavalcanti de Lima Muniz","c":"2º Promotor de Justiça Criminal"},{"n":"Joana Turton Lopes","c":"3º Promotor de Justiça"},{"n":"Joao Alves de Araujo","c":"27º Promotor de Justiça de Defesa da Cidadania"},{"n":"Joao Antonio de Araujo Freitas Henriques","c":"16º Procurador de Justiça Cível"},{"n":"Joao Elias da Silva Filho","c":"30º Promotor de Justiça Criminal"},{"n":"Joao Luiz da Fonseca Lapenda","c":"5º Promotor de Justiça de Defesa da Cidadania"},{"n":"Joao Marcos Conserva Feitoza","c":"Promotor de Justiça"},{"n":"Joao Maria Rodrigues Filho","c":"12º Promotor de Justiça Criminal"},{"n":"Joao Mateus Matos Oliveira","c":"Promotor de Justiça"},{"n":"Joao Paulo Carvalho dos Santos","c":"Promotor de Justiça"},{"n":"Joao Paulo Pedrosa Barbosa","c":"2º Promotor de Justiça Criminal"},{"n":"Joao Victor da Graca Campos Silva","c":"2º Promotor de Justiça"},{"n":"Jorge Goncalves Dantas Junior","c":"2º Promotor de Justiça Criminal"},{"n":"Jose Augusto dos Santos Neto","c":"1º Procurador de Justiça Cível de Caruaru"},{"n":"Jose Correia de Araujo","c":"22º Procurador de Justiça  Criminal"},{"n":"Jose Edivaldo da Silva","c":"54º Promotor de Justiça Criminal"},{"n":"Jose Elias Dubard de Moura Rocha","c":"21º Procurador de Justiça Cível"},{"n":"Jose Francisco Basilio de Souza dos Santos","c":"6º Promotor de Justiça Criminal"},{"n":"Jose Lopes de Oliveira Filho","c":"2º Procurador de Justiça Criminal"},{"n":"Jose Paulo Cavalcanti Xavier Filho","c":"39º Promotor de Justiça de Defesa da Cidadania"},{"n":"Jose Raimundo Goncalves de Carvalho","c":"11º Promotor de Justiça Criminal"},{"n":"Jose Roberto da Silva","c":"8º Promotor de Justiça de Defesa da Cidadania"},{"n":"Jose da Costa Soares","c":"1º Promotor de Justiça"},{"n":"Josenildo da Costa Santos","c":"13º Promotor de Justiça de Defesa da Cidadania"},{"n":"Jouberty Emersson Rodrigues de Sousa","c":"Promotor de Justiça"},{"n":"Juana Viana Ouriques de Oliveira","c":"4º Promotor de Justiça Criminal"},{"n":"Juliana Falcao de Mesquita Abreu Martinez","c":"5º Promotor de Justiça Criminal"},{"n":"Juliana Pazinato","c":"2º Promotor de Justiça Criminal"},{"n":"Julieta Maria Batista Pereira de Oliveira","c":"8º Promotor de Justiça Criminal"},{"n":"Julio Cesar Cavalcanti Elihimas","c":"Promotor de Justiça"},{"n":"Julio Cesar Soares Lira","c":"10º Promotor de Justiça Criminal"},{"n":"Kaline Mirella da Silva Gomes","c":"Promotor de Justiça"},{"n":"Kamila Renata Bezerra Guerra","c":"5º Promotor de Justiça de Defesa da Cidadania"},{"n":"Katarina Kirley de Brito Gouveia","c":"1º Promotor de Justiça"},{"n":"Katarina Morais de Gusmao","c":"41º Promotor de Justiça de Defesa da Cidadania"},{"n":"Kivia Roberta de Souza Ribeiro","c":"56º Promotor de Justiça Criminal"},{"n":"Lais Coelho Teixeira Cavalcanti","c":"9º Procurador de Justiça Cível"},{"n":"Laise Tarcila Rosa de Queiroz","c":"9º Procurador de Justiça Criminal"},{"n":"Larissa de Almeida Moura Albuquerque","c":"3º Promotor de Justiça de Defesa da Cidadania de Garanhuns"},{"n":"Larrice Luz Carvalho","c":"Promotor de Justiça"},{"n":"Lauriney Reis Lopes","c":"8º Promotor de Justiça Criminal"},{"n":"Leandro Guedes Matos","c":"1º Promotor de Justiça Criminal"},{"n":"Leandro Leitao Noronha","c":"Promotor de Justiça"},{"n":"Leon Klinsman Farias Ferreira","c":"Promotor de Justiça"},{"n":"Leonardo Brito Caribe","c":"36º Promotor de Justiça de Defesa da Cidadania"},{"n":"Leoncio Tavares Dias","c":"Promotor de Justiça"},{"n":"Liana Menezes Santos","c":"5º Promotor de Justiça Criminal"},{"n":"Licio Paes Rodrigues Filho","c":"Promotor de Justiça"},{"n":"Liliane Asfora Cunha Cavalcanti da Fonte","c":"3º Promotor de Justiça"},{"n":"Liliane Jubert Gouveia Finizola da Cunha","c":"7º Promotor de Justiça Substituto da Capital"},{"n":"Liliane da Fonseca Lima Rocha","c":"17º Procurador de Justiça Cível"},{"n":"Lorena de Medeiros Santos","c":"1º Promotor de Justiça Criminal"},{"n":"Lucas Alves Silva Caland","c":"Promotor de Justiça"},{"n":"Lucas Ramos Carvalho","c":"Promotor de Justiça"},{"n":"Lucia de Assis","c":"11º Procurador de Justiça Cível"},{"n":"Luciana Albuquerque Prado","c":"29º Promotor de Justiça de Defesa da Cidadania"},{"n":"Luciana Carneiro Castelo Branco","c":"Promotor de Justiça"},{"n":"Luciana Maciel Dantas Figueiredo","c":"30º Promotor de Justiça de Defesa da Cidadania"},{"n":"Luciana Marinho Martins Mota e Albuquerque","c":"2º Procurador de Justiça Cível"},{"n":"Luciana de Braga Vaz da Costa","c":"1º Procurador de Justiça Cível"},{"n":"Luciano Bezerra da Silva","c":"1º Promotor de Justiça"},{"n":"Lucila Varejao Dias Martins","c":"8º Procurador de Justiça Cível"},{"n":"Lucile Girao Alcantara","c":"2º Promotor de Justiça Cível"},{"n":"Lucio Carlos Malta Cabral","c":"3º Promotor de Justiça"},{"n":"Lucio Luiz de Almeida Neto","c":"2º Promotor de Justiça"},{"n":"Luis Savio Loureiro da Silveira","c":"18º Promotor de Justiça Criminal"},{"n":"Luiz Eduardo Braga Lacerda","c":"2º Promotor de Justiça Cível"},{"n":"Luiz Guilherme da Fonseca Lapenda","c":"23º Promotor de Justiça de Defesa da Cidadania"},{"n":"Luiz Gustavo Simoes Valenca de Melo","c":"Promotor de Justiça"},{"n":"Luiz Marcelo da Fonseca Filho","c":"4º Promotor de Justiça Criminal"},{"n":"Mainan Maria da Silva","c":"10º Promotor de Justiça Cível"},{"n":"Maisa Silva Melo de Oliveira","c":"2º Promotor de Justiça de Defesa da Cidadania"},{"n":"Manoel Dias da Purificacao Neto","c":"1º Promotor de Justiça"},{"n":"Manoela Poliana Eleuterio de Souza","c":"1º Promotor de Justiça de Defesa da Cidadania"},{"n":"Manuela Xavier Capistrano Lins","c":"1º Promotor de Justiça Criminal"},{"n":"Manuela de Oliveira Goncalves","c":"2º Promotor de Justiça"},{"n":"Marcel Gustavo Correa","c":"Promotor de Justiça"},{"n":"Marcela Regina Navarro Toledo","c":"Promotor de Justiça"},{"n":"Marcella Chompanidis Gesteira","c":"Promotor de Justiça"},{"n":"Marcelo Greenhalgh de Cerqueira Lima e Moraes Penalva Santos","c":"40º Promotor de Justiça Criminal"},{"n":"Marcelo Ribeiro Homem","c":"1º Promotor de Justiça"},{"n":"Marcelo Tebet Halfeld","c":"9º Promotor de Justiça Criminal"},{"n":"Marcia Bastos Balazeiro Coelho","c":"3º Promotor de Justiça de Defesa da Cidadania"},{"n":"Marcia Maria Amorim de Oliveira","c":"1º Promotor de Justiça Criminal"},{"n":"Marcio Jose da Silva Freitas","c":"Promotor de Justiça"},{"n":"Marco Aurelio Farias da Silva","c":"5º Procurador de Justiça Cível"},{"n":"Marcus Alexandre Tieppo Rodrigues","c":"2º Promotor de Defesa da Cidadania"},{"n":"Marcus Brener Gualberto de Aragao","c":"3º Promotor de Justiça Criminal"},{"n":"Maria Amelia Gadelha Schuler","c":"3º Promotor de Justiça Cível"},{"n":"Maria Aparecida Alcantara Siebra","c":"3º Promotor de Justiça Cível"},{"n":"Maria Carolina Miranda Juca Cavalcanti","c":"43º Promotor de Justiça Criminal"},{"n":"Maria Cecilia Soares Tertuliano","c":"2º Promotor de Justiça Criminal"},{"n":"Maria Celia Meireles da Fonseca","c":"7º Promotor de Justiça de Defesa da Cidadania"},{"n":"Maria Fabianna Ribeiro do Vale Estima","c":"14ª Promotor de Justiça Cível da Capital"},{"n":"Maria Helena de Oliveira e Luna","c":"20º Promotor de Justiça Criminal"},{"n":"Maria Ivana Botelho Vieira da Silva","c":"22º Procurador de Justiça Cível"},{"n":"Maria Izamar Ciriaco Pontes","c":"42º Promotor de Justiça de Defesa da Cidadania"},{"n":"Maria Jose Mendonca de Holanda Queiroz","c":"6º Promotor de Justiça de Defesa da Cidadania"},{"n":"Maria Lizandra Lira de Carvalho","c":"5º Promotor de Justiça Criminal"},{"n":"Maria da Conceicao Nunes da Luz Pessoa","c":"1º Promotor de Justiça Criminal"},{"n":"Maria da Conceicao de Oliveira Martins","c":"38º Promotor de Justiça Criminal"},{"n":"Maria da Gloria Goncalves Santos","c":"4º Procurador de Justiça Cível"},{"n":"Maria de Fatima de Araujo Ferreira","c":"1º Promotor de Justiça Cível"},{"n":"Maria de Fatima de Moura Ferreira","c":"1º Promotor de Justiça de Defesa da Cidadania"},{"n":"Maria do Socorro Santos Oliveira","c":"17ª Promotor de Justiça Cível"},{"n":"Mariana Candido Silva","c":"3º Promotor de Justiça Criminal"},{"n":"Mariana Lamenha Gomes de Barros","c":"3º Promotor de Justiça"},{"n":"Mariana Pessoa de Melo Vila Nova","c":"3º Promotor de Justiça Cível"},{"n":"Marilea de Souza Correia Andrade","c":"19º Procurador de Justiça Criminal"},{"n":"Marinalva Severina de Almeida","c":"4º Promotor de Justiça Criminal"},{"n":"Mario Germano Palha Ramos","c":"1º Procurador de Justiça Criminal"},{"n":"Mario Henrique Dalmeida Ferreira","c":"Promotor de Justiça"},{"n":"Mateus de Souza Alves Cavalcanti","c":"Promotor de Justiça"},{"n":"Matheus Arco Verde Barbosa","c":"Promotor de Justiça"},{"n":"Mauricio Schibuola de Carvalho","c":"1º Promotor de Justiça"},{"n":"Maviael de Souza Silva","c":"16º Promotor de Justiça de Defesa da Cidadania"},{"n":"Maxwell Anderson de Lucena Vignoli","c":"7º Promotor de Justiça de Defesa da Cidadania"},{"n":"Michel de Almeida Campelo","c":"3º Promotor de Justiça Cível"},{"n":"Milena Conceicao Rezende Mascarenhas Santos","c":"2º Promotor de Justiça de Defesa da Cidadania"},{"n":"Milena Lima do Vale","c":"Membro do MPPE"},{"n":"Milena Lima do Vale Souto Maior","c":"Promotor de Justiça"},{"n":"Milena de Oliveira Santos do Carmo","c":"Promotor de Justiça"},{"n":"Mirela Maria Iglesias Laupman","c":"4º Promotor de Justiça de Defesa da Cidadania"},{"n":"Monica Erline Souza Leao Azevedo Lima","c":"11º Promotor de Justiça Cível"},{"n":"Muni Azevedo Catao","c":"42º Promotor de Justiça Criminal"},{"n":"Nancy Tojal de Medeiros","c":"4º Promotor de Justiça de Defesa da Cidadania"},{"n":"Natalia Maria Campelo","c":"14º Promotor de Justiça de Defesa da Cidadania"},{"n":"Nelma Ramos Maciel Quaiotti","c":"7º Procurador de Justiça Cível"},{"n":"Norma Mendonca Galvao de Carvalho","c":"5º Procurador de Justiça Criminal"},{"n":"Norma da Mota Sales Lima","c":"13º Procurador de Justiça Criminal"},{"n":"Nubia Mauricio Braga","c":"3º Promotor de Justiça de Defesa da Cidadania"},{"n":"Nycole Sofia Teixeira Rego","c":"2º Promotor de Justiça"},{"n":"Olavo da Silva Leal","c":"Promotor de Justiça"},{"n":"Oscar Ricardo de Andrade Nobrega","c":"7º Promotor de Justiça da Defesa da Cidadania"},{"n":"Otavio Machado de Alencar","c":"1º Promotor de Justiça"},{"n":"Ozenilda da Conceicao Neves","c":"Promotor de Justiça"},{"n":"Pamela Guimaraes Rocha","c":"Promotor de Justiça"},{"n":"Patricia Carneiro Tavares","c":"1º Procurador de Justiça Criminal de Caruaru"},{"n":"Patricia Ferreira Wanderley de Siqueira Golding","c":"2º Promotor de Justiça Cível"},{"n":"Patricia Ramalho de Vasconcelos","c":"1º Promotor de Justiça Cível"},{"n":"Patricia da Fonseca Lapenda Pimentel","c":"16º Promotor de Justiça Cível"},{"n":"Patricia de Fatima Oliveira Torres","c":"64º Promotor de Justiça Criminal da Capital"},{"n":"Paula Catherine de Lira Aziz Ismail","c":"7º Promotor de Justiça Criminal"},{"n":"Paulo Barbosa de Almeida Filho","c":"Membro do MPPE"},{"n":"Paulo Cesar do Nascimento","c":"8º Promotor de Justiça Cível"},{"n":"Paulo Diego Sales Brito","c":"1º Promotor de Justiça"},{"n":"Paulo Fernandes Medeiros Junior","c":"Promotor de Justiça"},{"n":"Paulo Henrique Queiroz Figueiredo","c":"1º Promotor de Justiça Cível"},{"n":"Paulo Roberto Cristo da Cruz Albuquerque","c":"Promotor de Justiça"},{"n":"Petronio Benedito Barata Ralile Junior","c":"1º Promotor de Justiça Cível"},{"n":"Petrucio Jose Luna de Aquino","c":"47º Promotor de Justiça Criminal"},{"n":"Quintino Geraldo Diniz de Melo","c":"22º Promotor de Justiça Criminal"},{"n":"Rafael Moreira Steinberger","c":"Promotor de Justiça"},{"n":"Rafaela Melo de Carvalho Vaz","c":"1º Promotor de Justiça de Defesa da Cidadania"},{"n":"Raimunda Nonata Borges Piauilino Fernandes","c":"9º Promotor de Justiça Cível"},{"n":"Raissa de Oliveira Santos Lima","c":"1º Promotor de Justiça Criminal"},{"n":"Raul Lins Bastos Sales","c":"1ª Promotor de Justiça Criminal"},{"n":"Regina Coeli Lucena Herbaud","c":"10º Promotor de Justiça de Defesa da Cidadania"},{"n":"Regina Wanderley Leite de Almeida","c":"2º Promotor de Justiça Cível"},{"n":"Rejane Strieder","c":"2º Promotor de Justiça Cível"},{"n":"Renata Santana Pego","c":"2º Promotor de Justiça"},{"n":"Renata de Lima Landim","c":"3º Promotor de Justiça Cível"},{"n":"Renato Liborio de Lima Silva","c":"Promotor de Justiça"},{"n":"Renato da Silva Filho","c":"14º Procurador de Justiça Criminal"},{"n":"Rennan Fernandes de Souza","c":"3º Promotor de Justiça"},{"n":"Reus Alexandre Serafini do Amaral","c":"Promotor de Justiça"},{"n":"Rhyzeane Alaide Cavalcanti de Morais","c":"7º Promotor de Justiça Criminal"},{"n":"Ricardo Guerra Gabinio","c":"15º Promotor de Justiça Cível"},{"n":"Ricardo Lapenda Figueiroa","c":"12º Procurador de Justiça Criminal"},{"n":"Ricardo van Der Linden de Vasconcellos Coelho","c":"10º Procurador de Justiça Cível"},{"n":"Rinaldo Jorge da Silva","c":"58º Promotor de Justiça Criminal"},{"n":"Rivaldo Guedes de Franca","c":"13º Promotor de Justiça Cível"},{"n":"Roane Melo Bezerra","c":"Promotor de Justiça"},{"n":"Roberto Brayner Sampaio","c":"48º Promotor de Justiça Criminal"},{"n":"Roberto Burlamaque Catunda Sobrinho","c":"31º Promotor de Justiça Cível"},{"n":"Rodrigo Altobello Angelo Abatayguara","c":"2º Promotor de Justiça Criminal"},{"n":"Rodrigo Amorim da Silva Santos","c":"Promotor de Justiça"},{"n":"Rodrigo Costa Chaves","c":"3º Promotor de Justiça Criminal"},{"n":"Romero Solano de Oliveira Magalhaes","c":"3º Promotor de Justiça (exercício provisório)"},{"n":"Romero Tadeu Borja de Melo Filho","c":"3º Promotor de Justiça"},{"n":"Romualdo Siqueira Franca","c":"Promotor de Justiça"},{"n":"Romulo Siqueira Franca","c":"1º Promotor de Justiça"},{"n":"Roosevelt Oliveira de Melo Neto","c":"Promotor de Justiça"},{"n":"Rosane Moreira Cavalcanti","c":"3º Promotor de Justiça de Defesa da Cidadania"},{"n":"Rosangela Furtado Padela Alvarenga","c":"28º Promotor de Justiça Criminal"},{"n":"Rosemary Souto Maior de Almeida","c":"46º Promotor de Justiça Criminal"},{"n":"Rosemilly Pollyana Oliveira de Sousa","c":"2º Promotor de Justiça Criminal"},{"n":"Russeaux Vieira de Araujo","c":"2º Promotor de Justiça"},{"n":"Salomao Abdo Aziz Ismail Filho","c":"22º Promotor de Justiça de Defesa da Cidadania"},{"n":"Samuel Farias","c":"Promotor de Justiça"},{"n":"Sandra Maria Mesquita de Paula Pessoa Lapenda","c":"13º Promotor de Justiça Criminal"},{"n":"Sandra Rodrigues Campos","c":"Promotor de Justiça"},{"n":"Sarah Lemos Silva","c":"11º Promotor de Justiça Criminal"},{"n":"Selma Magda Pereira Barbosa Barreto","c":"26º Promotor de Justiça de Defesa da Cidadania"},{"n":"Sergio Gadelha Souto","c":"12º Promotor de Justiça de Defesa da Cidadania"},{"n":"Sergio Roberto Almeida Feliciano","c":"1º Promotor de Justiça"},{"n":"Sergio Roberto da Silva Pereira","c":"53º Promotor de Justiça Criminal"},{"n":"Shirley Patriota Leite","c":"15º Promotor de Justiça Substituto"},{"n":"Silmar Luiz Escareli Zacura","c":"Promotor de Justiça"},{"n":"Silvia Amelia de Melo Oliveira","c":"8º Promotor de Justiça Criminal"},{"n":"Silvio Jose Menezes Tavares","c":"20º Procurador de Justiça Cível"},{"n":"Simone Duarte Doca","c":"Promotor de Justiça"},{"n":"Sineide Maria de Barros Silva Canuto","c":"11º Procurador de Justiça Criminal"},{"n":"Sofia Medes Bezerra de Carvalho","c":"5º Promotor de Justiça"},{"n":"Sofia Mendes Bezerra de Carvalho","c":"Membro do MPPE"},{"n":"Solon Ivo da Silva Filho","c":"19º Promotor de Justiça de Defesa da Cidadania"},{"n":"Sophia Wolfovitch Spinola","c":"4º Promotor de Defesa da Cidadania"},{"n":"Soraya Cristina dos Santos Dutra de Macedo","c":"3º Promotor de Justiça Criminal"},{"n":"Stanley Araujo Correia","c":"1º Promotor de Justiça Cível"},{"n":"Sueli Araujo Costa","c":"10º Promotor de Justiça Criminal"},{"n":"Sylvia Camara de Andrade","c":"3º Promotor de Justiça"},{"n":"Tamara Lopes de Moraes Chezzi","c":"Promotor de Justiça"},{"n":"Tania Elizabete de Moura Felizardo","c":"1º Promotor de Justiça Cível"},{"n":"Tanusia Santana da Silva","c":"1º Promotor de Justiça de Defesa da Cidadania"},{"n":"Tathiana Barros Gomes","c":"7º Promotor de Justiça Criminal"},{"n":"Tatiana Souza Leao Araujo","c":"3º Procurador de Justiça Cível de Caruaru"},{"n":"Tayjane Cabral de Almeida","c":"8º Promotor de Justiça Criminal"},{"n":"Themes Jaciara Mergulhao da Costa","c":"10º Promotor de Justiça Criminal"},{"n":"Thiago Barbosa Bernardo","c":"2º Promotor de Justiça"},{"n":"Thiago Farias Borges da Cunha","c":"Membro do MPPE"},{"n":"Thinneke Hernalsteens","c":"1º Promotor de Justiça Criminal"},{"n":"Tiago Sales Boulhosa Gonzalez","c":"1º Promotor de Justiça Cível"},{"n":"Ulisses de Araujo e Sa Junior","c":"20º Procurador de Justiça Criminal"},{"n":"Valdecy Vieira da Silva","c":"4º Promotor de Justiça Criminal"},{"n":"Valdir Barbosa Junior","c":"14º Procurador de Justiça Cível"},{"n":"Vandeci Sousa Leite","c":"1º Promotor de Justiça"},{"n":"Vanessa Cavalcanti de Araujo","c":"1º Promotor de Justiça Criminal"},{"n":"Victor Fernando Santos de Brito","c":"Promotor de Justiça"},{"n":"Vinicius Costa e Silva","c":"2º Promotor de Justiça Criminal"},{"n":"Vinicius Henrique Campos da Costa","c":"2º Promotor de Justiça"},{"n":"Vinicius Silva de Araujo","c":"5º Promotor de Justiça"},{"n":"Vinicius Valentim Almeida","c":"Promotor de Justiça"},{"n":"Viviane Maria Freitas Melo Monteiro de Menezes","c":"3º Promotor de Justiça Cível"},{"n":"Vivianne Maria Freitas Melo Monteiro de Menezes","c":"Membro do MPPE"},{"n":"Wanessa Kelly Almeida Silva","c":"Promotor de Justiça"},{"n":"Welson Bezerra de Sousa","c":"5º Promotor de Justiça Criminal"},{"n":"Westei Conde Y Martin Junior","c":"7º Promotor de Justiça de Defesa da Cidadania"},{"n":"Witalo Rodrigo de Lemos Vasconcelos","c":"1º Promotor de Justiça"},{"n":"Yelena de Fatima Monteiro Araujo","c":"6º Procurador de Justiça Cível"},{"n":"Zelia Dina Carvalho Neves","c":"3º Promotor de Justiça de Defesa da Cidadania"},{"n":"Outro (não estou na lista)","c":"informe seu nome completo"}];
+const ENDPOINT = "https://vocativo.srv1329311.hstgr.cloud";
+const TOTAL = MEMBROS.length;
+
+const $ = (s) => document.querySelector(s);
+const q = $("#q"), list = $("#list"), hint = $("#hint");
+const chosen = $("#chosen"), who = $("#who"), roleEl = $("#role");
+const step2 = $("#step2"), voc = $("#voc"), chips = $("#chips"), send = $("#send");
+const extra = $("#extra"), nomeExtra = $("#nomeExtra");
+const SENTINELA = "Outro (não estou na lista)";
+const form = $("#form"), msg = $("#msg"), done = $("#done");
+let sel = null, active = -1, shown = [];
+
+function norm(s){
+  return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+function esc(s){ return (s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function hl(name, term){
+  if(!term) return esc(name);
+  const i = norm(name).indexOf(term);
+  if(i < 0) return esc(name);
+  return esc(name.slice(0,i)) + "<mark>" + esc(name.slice(i, i+term.length)) + "</mark>" + esc(name.slice(i+term.length));
+}
+
+function setMsg(text, kind){
+  msg.className = "msg show " + kind;
+  msg.textContent = text;
+}
+function clearMsg(){ msg.className = "msg"; msg.textContent = ""; }
+
+function renderList(term){
+  const t = norm(term);
+  let base = MEMBROS;
+  if (t) {
+    const starts = [], has = [];
+    for (const m of base) {
+      const n = norm(m.n);
+      if (n.startsWith(t)) starts.push(m);
+      else if (n.includes(t)) has.push(m);
+    }
+    base = starts.concat(has);
+  }
+  shown = base.slice(0, 60);
+  if (!shown.length) {
+    list.innerHTML = '<div class="opt" aria-disabled="true"><span class="nm">Nenhum nome encontrado</span><span class="cg">use “não estou na lista”</span></div>';
+  } else {
+    list.innerHTML = shown.map((m,i) =>
+      `<div class="opt" role="option" data-i="${i}" aria-selected="false">
+         <span class="nm">${hl(m.n, t)}</span><span class="cg">${esc(m.c || "")}</span>
+       </div>`).join("");
+  }
+  list.classList.add("open");
+  q.setAttribute("aria-expanded","true");
+  active = -1;
+}
+
+function pick(idx){
+  const m = shown[idx]; if(!m) return;
+  sel = m;
+  q.value = m.n;
+  list.classList.remove("open");
+  q.setAttribute("aria-expanded","false");
+  who.textContent = m.n;
+  roleEl.textContent = m.c || "";
+  chosen.classList.add("show");
+  hint.style.display = "none";
+  step2.style.display = "block";
+  send.disabled = false;
+  const sent = (m.n === SENTINELA);
+  extra.style.display = sent ? "block" : "none";
+  if (sent) { nomeExtra.value = ""; }
+  buildChips(m);
+  if (sent) nomeExtra.focus({preventScroll:true}); else voc.focus({preventScroll:true});
+  setTimeout(()=>{ step2.scrollIntoView({behavior:"smooth", block:"center"}); }, 60);
+}
+
+function firstOf(name){ return name.split(/\s+/)[0]; }
+function buildChips(m){
+  if (m.n === SENTINELA) { chips.innerHTML = ""; return; }
+  const p = firstOf(m.n);
+  const opts = ["Dr. " + p, "Dra. " + p, p, m.n];
+  chips.innerHTML = opts.map(o => `<button type="button" class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join("");
+  chips.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { voc.value = b.dataset.v; voc.focus(); }));
+}
+
+q.addEventListener("input", () => { sel = null; chosen.classList.remove("show"); step2.style.display="none"; extra.style.display="none"; send.disabled = true; clearMsg(); renderList(q.value); });
+q.addEventListener("focus", () => { if(!sel) renderList(q.value); });
+q.addEventListener("keydown", (e) => {
+  const opts = [...list.querySelectorAll('.opt[data-i]')];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!list.classList.contains("open")) return renderList(q.value);
+    active = Math.max(0, Math.min(opts.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)));
+    opts.forEach(o => o.classList.remove("active"));
+    if (opts[active]) { opts[active].classList.add("active"); opts[active].scrollIntoView({block:"nearest"}); }
+  } else if (e.key === "Enter") {
+    if (list.classList.contains("open") && active >= 0) { e.preventDefault(); pick(+opts[active].dataset.i); }
+  } else if (e.key === "Escape") { list.classList.remove("open"); q.setAttribute("aria-expanded","false"); }
+});
+list.addEventListener("mousedown", (e) => {
+  const o = e.target.closest(".opt[data-i]"); if (!o) return;
+  e.preventDefault(); pick(+o.dataset.i);
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".search")) { list.classList.remove("open"); q.setAttribute("aria-expanded","false"); }
+});
+
+$("#change").addEventListener("click", () => { q.value = ""; sel = null; chosen.classList.remove("show"); step2.style.display="none"; extra.style.display="none"; send.disabled=true; hint.style.display="block"; q.focus(); renderList(""); });
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearMsg();
+  if (!sel) { setMsg("Escolha seu nome na lista antes de enviar.", "err"); q.focus(); return; }
+  const v = voc.value.trim();
+  let nomeFinal = sel.n;
+  if (sel.n === SENTINELA) {
+    nomeFinal = nomeExtra.value.trim();
+    if (nomeFinal.length < 5) { setMsg("Escreva seu nome completo para eu vincular a resposta à sua ficha.", "err"); nomeExtra.focus(); return; }
+  }
+  if (v.length < 2) { setMsg("Escreva o vocativo que você quer usar (mínimo 2 letras).", "err"); voc.focus(); return; }
+  send.disabled = true; send.textContent = "Enviando…";
+  try {
+    const r = await fetch(ENDPOINT + "/submit", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ nome: nomeFinal,
+                             cargo: sel.n === SENTINELA ? "informado no formulário" : (sel.c || ""),
+                             vocativo: v })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.erro || ("HTTP " + r.status));
+    showDone(nomeFinal, v);
+    loadStats();
+  } catch (err) {
+    setMsg("Não foi possível salvar agora (" + err.message + "). Tente outra vez em instantes.", "err");
+  } finally {
+    send.disabled = false; send.textContent = "Enviar meu vocativo";
+  }
+});
+
+function showDone(nome, v){
+  form.style.display = "none";
+  done.classList.add("show");
+  done.querySelector("#doneText").innerHTML = `<b>${esc(nome)}</b> — passa a constar como <b>${esc(v)}</b> na sua ficha.`;
+  done.scrollIntoView({behavior:"smooth", block:"center"});
+  try { localStorage.setItem("vocativo_mppe", JSON.stringify({nome, v, ts: Date.now()})); } catch(_) {}
+}
+$("#again").addEventListener("click", () => { done.classList.remove("show"); form.style.display = ""; step2.style.display="block"; voc.value = ""; clearMsg(); voc.focus(); });
+
+async function loadStats(){
+  try {
+    const r = await fetch(ENDPOINT + "/stats", {cache:"no-store"});
+    const d = await r.json();
+    const n = d.respostas ?? 0;
+    $("#progText").textContent = n + " de " + TOTAL + " já responderam";
+    $("#progBar").style.width = Math.min(100, (n / TOTAL) * 100).toFixed(1) + "%";
+  } catch(_) {
+    $("#progText").textContent = TOTAL + " membros ativos";
+  }
+}
+loadStats();
+</script>
+</body>
+</html>
