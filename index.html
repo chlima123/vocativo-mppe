@@ -78,6 +78,8 @@
     color:var(--lat);font-size:13px;cursor:pointer;text-decoration:underline;font-family:var(--sans)}
   .opt[aria-disabled=true]{cursor:default;background:#FBFAF5}
   .opt[aria-disabled=true] .nm{color:var(--muted);font-size:14px}
+  .opt-link{cursor:pointer;background:#FCF8EE}
+  .opt-link .nm{color:var(--lat);font-size:14px;text-decoration:underline}
   .chosen{display:none;margin-top:16px;border:1px dashed var(--line);border-radius:11px;padding:12px 14px;background:#FBFAF5}
   .chosen.show{display:block}
   .chosen .who{font-size:15.5px;font-weight:600;color:var(--navy)}
@@ -269,9 +271,9 @@ function renderList(term){
   if (!t && sent && !shown.includes(sent)) shown.push(sent);
 
   const nota = ocultos
-    ? '<div class="opt" aria-disabled="true"><span class="nm">' + ocultos +
+    ? '<div class="opt opt-link" data-toggle="1" role="button" tabindex="0"><span class="nm">' + ocultos +
       (ocultos > 1 ? " nomes já responderam" : " nome já respondeu") +
-      '</span><span class="cg">fora desta lista — use “Já respondi” para corrigir</span></div>'
+      '</span><span class="cg">toque para buscar o seu e corrigir</span></div>'
     : "";
 
   if (!shown.length) {
@@ -332,6 +334,11 @@ q.addEventListener("keydown", (e) => {
   } else if (e.key === "Escape") { list.classList.remove("open"); q.setAttribute("aria-expanded","false"); }
 });
 list.addEventListener("mousedown", (e) => {
+  if (e.target.closest("[data-toggle]")) {
+    e.preventDefault();
+    mostrarTodos = true; atualizaPend(); renderList(q.value);
+    return;
+  }
   const o = e.target.closest(".opt[data-i]"); if (!o) return;
   e.preventDefault(); pick(+o.dataset.i);
 });
